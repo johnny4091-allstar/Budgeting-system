@@ -31,7 +31,7 @@ function android() {
     async reminders(list) {
       const old = await Notes.getPending(); if (old.notifications.length) await Notes.cancel({ notifications: old.notifications.map(n => ({ id: n.id })) }); if (!list.length) return;
       if ((await Notes.requestPermissions()).display !== 'granted') throw new Error('Allow notifications for Ledgerwren in Android settings to get reminders.');
-      await Notes.schedule({ notifications: list.slice(0, 60).map((n, i) => ({ id: i + 1, title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true } })) });
+      await Notes.schedule({ notifications: list.slice(0, 60).map((n, i) => ({ id: i + 1, title: n.title, body: n.body, isExactNotification: false, schedule: { at: new Date(n.at), allowWhileIdle: true } })) });
     },
     updates: { self: () => val(P.canSelfUpdate()), check: () => P.checkUpdate().then(r => r.version ? r : null), download: () => P.downloadUpdate(), install: () => P.installUpdate() }, on,
   };
