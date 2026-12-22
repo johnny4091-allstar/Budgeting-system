@@ -17,7 +17,7 @@ function windows() {
   };
 }
 function android() {
-  const P = cap.registerPlugin('Ledgerwren'), App = cap.registerPlugin('App'), Notes = cap.registerPlugin('LocalNotifications'), fs = {}, on = (n, f) => { (fs[n] ||= []).push(f); }, fire = (n, v) => (fs[n] || []).forEach(f => f(v));
+  const { Ledgerwren: P, App, LocalNotifications: Notes } = cap.Plugins, fs = {}, on = (n, f) => { (fs[n] ||= []).push(f); }, fire = (n, v) => (fs[n] || []).forEach(f => f(v));
   P.addListener('updateProgress', e => fire('update:progress', e.percent)); App.addListener('pause', () => fire('flush')); App.addListener('resume', () => fire('resume')); App.addListener('backButton', () => fire('back')); 
   const val = p => p.then(r => r.value ?? null);
   return {
