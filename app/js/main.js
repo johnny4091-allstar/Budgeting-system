@@ -41,7 +41,7 @@ function bare(html) { document.body.classList.add('bare'); main.innerHTML = `<di
 /* ---------- the app object: things dialogs need from here ---------- */
 export const app = {
   render: () => render(), menu() { const o = nav.classList.toggle('open'); $('#menu').setAttribute('aria-expanded', o); },
-  go(v) { close(); if (location.hash === '#' + v) route(); else location.hash = v; },
+  go(v) { close(); location.hash = v; route(); },
   look() { const p = X.prefs.theme, on = p === 'dark' || (p !== 'light' && dark.matches); document.documentElement.dataset.theme = on ? 'dark' : 'light'; document.documentElement.dataset.size = X.prefs.size || 'm'; bridge.theme(on)?.catch?.(() => { }); if (X.S) draw(); },
   async begin(S, key, restored) {
     if (restored && X.prefs.sync) { delete X.prefs.sync; X.sync = { state: 'off', msg: '' }; } use(S, key); X.U = START(); X.sync.state = X.prefs.sync ? 'on' : 'off'; await savePrefs(); document.body.classList.remove('bare'); close(); last = Date.now();
@@ -123,7 +123,7 @@ document.addEventListener('keydown', e => {
 for (const t of ['pointerdown', 'wheel', 'touchmove']) addEventListener(t, () => { last = Date.now(); }, { passive: true });
 addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
 addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer?.files[0]; if (!f || !X.S || $('#f-file')) return; if (!X.rights.edit && !X.S.sample) return hooks.paywall(); importOpen(f).catch(oops); });
-addEventListener('hashchange', route); addEventListener('unhandledrejection', e => { console.error(e.reason); oops(e.reason); }); dark.addEventListener('change', app.look);
+addEventListener('hashchange', () => { if (location.hash.slice(1) !== X.view) route(); }); addEventListener('unhandledrejection', e => { console.error(e.reason); oops(e.reason); }); dark.addEventListener('change', app.look);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { hidden = Date.now(); flush(); } else back(); }); const back = () => { idle(); if (X.S && X.prefs.sync && Date.now() - hidden > 5000) syncNow(); };
 bridge.on('flush', () => flush()); bridge.on('resume', back); bridge.on('update:progress', p => { if (X.update) X.update.pct = Math.round(p); const e = $('#up-pct'); if (e) e.textContent = Math.round(p) + '%'; });
 bridge.on('back', () => { if (dlg.el().open) close(); else if (nav.classList.contains('open')) shut(); else if (X.S && X.view !== 'home') app.go('home'); else bridge.minimize(); });

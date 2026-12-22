@@ -1,0 +1,24 @@
+{
+  "appId": "com.ledgerwren.app",
+  "appName": "Ledgerwren",
+  "webDir": "app",
+  "android": {
+    "minWebViewVersion": 111,
+    "backgroundColor": "#f5f4f2",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_bird",
+      "iconColor": "#3443E0"
+    }
+  },
+  "server": {
+    "errorPath": "old.html"
+  }
+}
