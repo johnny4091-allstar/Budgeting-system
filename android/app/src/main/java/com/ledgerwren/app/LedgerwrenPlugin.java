@@ -6,6 +6,10 @@ import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
@@ -393,6 +397,9 @@ public class LedgerwrenPlugin extends Plugin {
             WindowInsetsControllerCompat c = WindowCompat.getInsetsController(w, w.getDecorView());
             c.setAppearanceLightStatusBars(false); // the bar behind it is always blue
             c.setAppearanceLightNavigationBars(!dark);
+            // On older web views Android keeps the page between the bars, so colour what shows behind them: header on top, tab bar below.
+            InsetDrawable below = new InsetDrawable(new ColorDrawable(dark ? 0xFF1B1C22 : 0xFFFFFFFF), 0f, 0.5f, 0f, 0f);
+            w.setBackgroundDrawable(new LayerDrawable(new Drawable[] { new ColorDrawable(dark ? 0xFF232C9C : 0xFF3443E0), below }));
             call.resolve();
         });
     }
