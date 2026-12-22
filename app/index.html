@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Ledgerwren</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;connect-src 'self';base-uri 'none';form-action 'none'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bare">
+<header id="bar">
+  <button id="menu" data-act="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <svg class="bird" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5l8 10c2-4 6-6 9-6 1-2 3-3 5-3 2 0 3 1 4 3l3 1-3 2c0 8-5 14-13 14-7 0-11-5-11-11z"/><circle cx="25" cy="10" r="1.3"/><path class="leg" d="M15 26v4M20 25v5"/></svg>
+  <b>Ledgerwren</b><span class="tag" id="who"></span>
+  <button id="find" data-act="palette" aria-label="Search or jump to"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search or jump to</span><kbd>Ctrl K</kbd></button>
+</header>
+<nav id="nav" aria-label="Main"></nav>
+<main id="main" tabindex="-1"></main>
+<nav id="tabs" aria-label="Quick"></nav>
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="toast" role="status"></div>
+<div id="tip" hidden></div>
+<div id="sheet"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

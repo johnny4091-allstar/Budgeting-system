@@ -1,0 +1,28 @@
+{
+  "name": "ledgerwren",
+  "productName": "Ledgerwren",
+  "version": "1.0.0",
+  "description": "Budgeting and personal finance for Windows and Android",
+  "author": "Ledgerwren",
+  "private": true,
+  "main": "desktop/main.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "build:win": "electron-builder --win --publish never",
+    "build:android": "npx cap sync android && cd android && ./gradlew assembleDirectRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
