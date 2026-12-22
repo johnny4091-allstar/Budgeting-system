@@ -1,4 +1,5 @@
-# Push a tag such as v1.0.1 to build everything and put it in a draft release. Nothing reaches customers until you press Publish.
+# Push a tag such as v1.0.1 to build everything and put it in a draft release in the public downloads repository.
+# Nothing reaches customers until you press Publish there.
 name: Release
 on:
   push:
@@ -67,12 +68,14 @@ jobs:
   draft:
     needs: [windows, android]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with: { path: out, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag --title "Ledgerwren ${GITHUB_REF_NAME#v}" --notes-file docs/WHATS-NEW.md
+      - name: Put the files in a draft release in the downloads repository
+        run: |
+          test -n "$GH_TOKEN" || { echo "Add the DOWNLOADS_TOKEN secret first (docs/RELEASING.md)."; exit 1; }
+          repo=$(sed -n "s/.*updateRepo: '\([^']*\)'.*/\1/p" app/js/config.js); test -n "$repo"
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$repo" --draft --title "Ledgerwren ${GITHUB_REF_NAME#v}" --notes-file docs/WHATS-NEW.md
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}

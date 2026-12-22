@@ -2,7 +2,7 @@
 
 ## Before your first sale
 
-1. **Choose where updates come from.** Every copy you ship looks for updates in one place: `updateRepo` in `app/js/config.js`. It must be a public GitHub repository, because customers download from it. Keep this code in a private repository and put the downloads in a separate public one. Decide this before anyone installs the app, because installed copies keep looking at the old address.
+1. **Keep two repositories.** This one holds the code and should be private. `ledgerwren-downloads` is public and holds only the finished installers, because customers' apps download from it. Its address is `updateRepo` in `app/js/config.js`, and it's built into every copy you give out, so never rename, delete or hide that repository.
 2. **Check the name.** Search for "Ledgerwren" in the trademark registers where you'll sell, or choose another name.
 3. **Get a Windows code-signing certificate.** Without one, Windows shows "Windows protected your PC" when people install.
 4. **Set up payment.** Open an account with a checkout service, then put your checkout page in `buyUrl` and your help page in `supportUrl`, both in `app/js/config.js`. The Buy buttons appear once `buyUrl` is filled in.
@@ -38,7 +38,7 @@ npm run licence -- make "Customer Name" complete 2027-12-31    # stops working a
    git push origin v1.0.1
    ```
 
-4. GitHub builds both apps and puts them in a **draft release**. Try them, then press **Publish release**.
+4. GitHub builds both apps and puts them in a **draft release** in `ledgerwren-downloads`. Open its Releases page, try both files, then press **Publish release**.
 
 Windows and Android copies check for updates when they open and every six hours. They download the new version and ask before installing it.
 
@@ -48,11 +48,14 @@ In the GitHub repository, open **Settings → Secrets and variables → Actions*
 
 | Secret | Value |
 | --- | --- |
+| `DOWNLOADS_TOKEN` | Lets this repository put files in `ledgerwren-downloads`. On GitHub, open **Settings → Developer settings → Fine-grained tokens**, make one for `ledgerwren-downloads` only, and give it **Contents: Read and write** |
 | `ANDROID_KEYSTORE_BASE64` | The output of `base64 -w0 secrets/android-release.jks` |
 | `ANDROID_KEYSTORE_PASSWORD` | `storePassword` from `android/keystore.properties` |
 | `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` | Your code-signing certificate, once you have one |
 
-If downloads live in a separate public repository, publish the files there: the `.exe`, its `.blockmap`, `latest.yml`, the `.apk` and `android.json`.
+`ledgerwren-downloads` needs at least one file in it, such as a README, before it can hold a release.
+
+You can also do step 4 by hand: make a release in `ledgerwren-downloads` tagged `v1.0.1` and add the `.exe`, its `.blockmap`, `latest.yml`, the `.apk` and `android.json` from the `dist` folder.
 
 ## Android outside Google Play
 
