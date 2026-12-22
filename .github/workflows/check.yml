@@ -1,0 +1,38 @@
+name: Check
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**']
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  money:
+    name: Money rules and screens
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:app
+  windows:
+    name: Install, use and update on Windows
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run test:desktop
+      - run: node scripts/test-builds.mjs
+      - run: node test/windows.cjs dist-test/a dist-test/b pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-pictures, path: pictures, if-no-files-found: ignore, retention-days: 7 }

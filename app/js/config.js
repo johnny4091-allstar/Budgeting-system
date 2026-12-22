@@ -1,7 +1,6 @@
 // The few things that change between test builds and the product you sell.
 export const config = {
   name: 'Ledgerwren',
-  version: '1.0.0',
   updateRepo: 'johnny4091-allstar/Budgeting-system', // GitHub repository whose Releases hold the installers
   buyUrl: '', // your checkout page; the Buy buttons stay hidden until this is set
   supportUrl: 'https://github.com/johnny4091-allstar/Budgeting-system/issues',
