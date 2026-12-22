@@ -14,7 +14,8 @@
     "test:desktop": "node test/desktop.e2e.cjs",
     "build:win": "electron-builder --win --publish never",
     "build:android": "node scripts/android.mjs",
-    "licence": "node scripts/license.mjs"
+    "licence": "node scripts/license.mjs",
+    "android-key": "node scripts/android-key.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -28,5 +29,8 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

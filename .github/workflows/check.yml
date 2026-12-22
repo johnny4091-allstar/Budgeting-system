@@ -36,3 +36,26 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: windows-pictures, path: pictures, if-no-files-found: ignore, retention-days: 7 }
+  android:
+    name: Install, use and update on Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: bash scripts/test-apks.sh dist-test/android
+      - name: Start a phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" "emulator" "system-images;android-35;google_apis;x86_64" > /dev/null; echo no | "$SDK/avdmanager" create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - run: ADB="$ANDROID_HOME/platform-tools/adb" node test/android.cjs dist-test/android pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-pictures, path: pictures, if-no-files-found: ignore, retention-days: 7 }

@@ -136,3 +136,8 @@ body{grid-template-rows:calc(44px + var(--t)) minmax(0,1fr) auto}#menu{display:n
 :root,:root[data-theme=dark]{color-scheme:light;--ground:#f5f4f2;--panel:#fff;--sunk:#efeeeb;--ink:#15162b;--soft:#5c5d6e;--line:#e5e3df;--brand:#3443e0;--on-brand:#fff;--wash:#e9ebff;--side:#3443e0;--side2:#2835c4;--blush:#ffdcd2;--blush2:#f5c3b5;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--bad:#b3261e;--badbg:#fde7e4;--ok:#006c10;--okbg:#e2f5e4;--warnbg:#fff0cc;--warn:#6b4a00;--grid:#e7e7e7;--axis:#c2c2c2;--seg2:#8f98f5;--seg3:#fff;--seg4:#3443e0;--seg4t:#fff;--todo-btn:#fff;}
 html,body{height:auto;overflow:visible;background:#fff;display:block;zoom:1}#bar,#nav,#tabs,#toast,#tip,dialog,.noprint,.top .acts,.sheet #main{display:none!important}#main{overflow:visible;padding:0;container-type:normal}.panel{border:0;padding:0 0 14px;break-inside:avoid-page}tr{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sheet #sheet{display:block;font-size:14px}#sheet .ends{margin-bottom:32px}#sheet h3{margin-top:28px}#sheet .tot{width:50%;margin:12px 0 0 auto}.scroll.tall{max-height:none}}
+
+/* Slim scrollbars that match, and a tighter menu on short windows. */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--soft) 45%,transparent) transparent}
+#nav{scrollbar-color:rgba(255,255,255,.35) transparent}
+@media (min-width:760px) and (max-height:800px){#nav h2{margin-top:6px;padding-block:4px}#nav a,#nav .add{padding-block:6px;min-height:0}}

@@ -1,0 +1,75 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// One version number (package.json) and one update address (app/js/config.js) for both Windows and Android.
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version
+if (project.hasProperty('testVersion')) appVersion = project.property('testVersion')
+def (major, minor, patch) = appVersion.tokenize('.')*.toInteger()
+def updateRepo = (file('../../app/js/config.js').text =~ /updateRepo: '([^']+)'/)[0][1]
+def testUpdates = project.hasProperty('testUpdates')
+def updateUrl = testUpdates ? project.property('testUpdates') : "https://github.com/${updateRepo}/releases/latest/download/android.json"
+
+// Signing details come from android/keystore.properties or from the build machine's secrets, never from the project itself.
+def keys = new Properties()
+if (rootProject.file('keystore.properties').exists()) rootProject.file('keystore.properties').withInputStream { keys.load(it) }
+def secret = { name, env -> keys.getProperty(name) ?: System.getenv(env) }
+
+android {
+    namespace = 'com.ledgerwren.app'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId 'com.ledgerwren.app'
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
+        manifestPlaceholders = [testUpdates: testUpdates]
+        buildConfigField 'String', 'UPDATE_URL', "\"${updateUrl}\""
+        buildConfigField 'boolean', 'TEST_UPDATES', "${testUpdates}"
+        aaptOptions {
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    signingConfigs {
+        release {
+            if (secret('storeFile', 'ANDROID_KEYSTORE')) {
+                storeFile = file(secret('storeFile', 'ANDROID_KEYSTORE'))
+                storePassword = secret('storePassword', 'ANDROID_KEYSTORE_PASSWORD')
+                keyAlias = secret('keyAlias', 'ANDROID_KEY_ALIAS')
+                keyPassword = secret('storePassword', 'ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    flavorDimensions = ['shop']
+    productFlavors {
+        direct { // downloaded from your site; updates itself
+            dimension = 'shop'
+            buildConfigField 'boolean', 'SELF_UPDATE', 'true'
+        }
+        play { // for Google Play, which does the updating
+            dimension = 'shop'
+            buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (secret('storeFile', 'ANDROID_KEYSTORE')) signingConfig = signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
+    implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
