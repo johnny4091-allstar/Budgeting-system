@@ -97,7 +97,7 @@ export const tick = (id, label, checked) => `<label class="tick"><input type="ch
 export const fail = m => { const e = $('#err'); e.textContent = m; e.scrollIntoView({ block: 'nearest' }); return false; };
 export const dlg = { save: null, el: () => $('#dlg') };
 export function open(html) { const d = dlg.el(); d.innerHTML = html; dlg.save = null; if (!d.open) d.showModal(); d.scrollTop = 0; }
-export const close = () => { const d = dlg.el(); if (d.open) d.close(); };
+export const close = () => { const d = dlg.el(); if (d.open) d.close(); if (d.contains(document.activeElement)) document.activeElement.blur(); }; // a closed box must not keep the cursor, or the next shortcut key goes missing
 export function form(title, body, ok, save, { extra = '', cancel = 'Cancel' } = {}) { open(`<form novalidate><h2>${title}</h2>${body}<p class="err" id="err" role="alert"></p><div class="foot">${extra}${cancel ? `<button type="button" class="btn" data-act="close">${cancel}</button>` : ''}<button class="btn go" id="ok">${ok}</button></div></form>`); dlg.save = save; }
 export const info = (title, body, buttons = '<button type="button" class="btn go" data-act="close">OK</button>') => open(`<div class="in"><h2>${title}</h2>${body}<div class="foot">${buttons}</div></div>`);
 export const confirm = (title, text, ok, fn, red = true) => { form(title, `<p>${text}</p>`, ok, fn); if (red) $('#ok').classList.add('danger'); };
